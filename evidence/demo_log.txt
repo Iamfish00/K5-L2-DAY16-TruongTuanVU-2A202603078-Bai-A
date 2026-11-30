@@ -1,0 +1,107 @@
+Demo thực thi tự động ngày 2026-11-30; không phải xác nhận học viên đã trình bày.
+Log chỉ chứng minh lệnh chạy được, không chứng minh thành viên nào demo trực tiếp.
+
+$ python lab.py verify
+
+{
+  "results": [
+    {
+      "method": "baseline",
+      "verified": 2,
+      "selected": 20,
+      "rate": 0.1
+    },
+    {
+      "method": "proposed",
+      "verified": 17,
+      "selected": 20,
+      "rate": 0.85
+    }
+  ],
+  "difference_percentage_points": 75.0
+}
+Machine summary: outputs/verification_report.md. REPORT.md was not modified.
+
+
+exit_code=0
+
+$ python finalize_evidence.py
+
+Packaged 3 reviewed illustrations; attribution and manifest updated. No report modified.
+
+
+exit_code=0
+
+$ python check_submission.py
+
+{
+  "status": "passed",
+  "samples": 500,
+  "dev": 100,
+  "pool": 240,
+  "excluded": 160,
+  "selected_rows": 40,
+  "illustrations": 3,
+  "local_image_checksums_checked": 500,
+  "checks": [
+    "locked JSON hashes",
+    "random baseline seed",
+    "proposed scores and ranking",
+    "manifest roles and eligibility",
+    "CSV ranks and references",
+    "verification and rates",
+    "illustrations and attribution",
+    "available source image checksums"
+  ],
+  "scope": "Technical consistency only; does not certify a student demo, contributions, scientific independence, or report completion"
+}
+
+
+exit_code=0
+
+REPORT.md unchanged by demo: true
+
+$ python -B scripts/test_hashes.py    # chạy lại trên bản fd9d372, ngày 30/11/2026
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.150s
+
+OK
+
+exit_code=0
+
+$ python -B scripts/check_submission.py    # chạy lại trên bản fd9d372, ngày 30/11/2026
+{
+  "status": "passed",
+  "samples": 500,
+  "dev": 100,
+  "pool": 240,
+  "supplemental_gt": {
+    "images": 41,
+    "selected_images": 38,
+    "named_approvals": 41,
+    "visual_reviews": 0
+  },
+  "excluded": 160,
+  "selected_rows": 40,
+  "illustrations": 3,
+  "local_image_checksums_checked": 0,
+  "checks": [
+    "locked JSON hashes",
+    "random baseline seed",
+    "proposed scores and ranking",
+    "manifest roles and eligibility",
+    "CSV ranks and references",
+    "verification and rates",
+    "illustrations and attribution",
+    "available source image checksums"
+  ],
+  "scope": "Technical consistency only; does not certify a student demo, contributions, scientific independence, or report completion"
+}
+
+exit_code=0
+
+Ghi chú chạy lại: ba kiểm thử hash đạt và `check_submission.py` trả về `passed` sau khi chuẩn hoá newline
+JSON. Tại commit 55b9a22 lệnh này báo `config changed after selection` vì hash chốt theo CRLF còn file lưu LF.
+`local_image_checksums_checked = 0` ở lượt chạy lại vì thư mục nộp gọn không kèm ảnh nguồn (`data/` bị
+gitignore); đối chiếu checksum 500 ảnh chỉ chạy được trên máy có `data/`, như lượt ngày 30/11/2026 ghi ở trên.

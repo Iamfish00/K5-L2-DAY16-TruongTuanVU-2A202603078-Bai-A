@@ -3,7 +3,17 @@
 **Mã nhóm:** 2A202603078 · **Ngày:** 30/11/2026
 **Bài toán:** Tìm ảnh có người nhỏ bị mô hình YOLOv8n bỏ sót.
 
-[Mã chạy, cấu hình và minh chứng đã chốt](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/tree/fd9d37263965732fca15f3922d05e3de52a24c48) · [Hướng dẫn chi tiết](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/blob/fd9d37263965732fca15f3922d05e3de52a24c48/GUIDE.md)
+**Bản đầy đủ (mã chạy, cấu hình, minh chứng đã chốt):** [tree fd9d372](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/tree/fd9d37263965732fca15f3922d05e3de52a24c48) · [Hướng dẫn chi tiết](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/blob/fd9d37263965732fca15f3922d05e3de52a24c48/GUIDE.md)
+
+## 0. Danh mục tệp nộp
+
+| Yêu cầu | Nơi nằm trong bản nộp này |
+|---|---|
+| `submission.json` | [submission.json](submission.json) — protocol, `k=20`, seed baseline, định nghĩa `target_failure` |
+| `data_manifest.csv` | [data_manifest.csv](data_manifest.csv) — 500 dòng, đủ `source_name`/`license_ref`/`rights_status`/`share_allowed` |
+| `evidence/selected.csv` | [evidence/selected.csv](evidence/selected.csv) — 40 dòng, rank 1..20 riêng từng method, `verified` chỉ `true`/`false` |
+| Báo cáo | Chính tài liệu này (`README.md`), mục 1–6 |
+| Notebook / code | Không kèm trong thư mục gọn; toàn bộ `scripts/`, `configs/`, `requirements.txt` và minh chứng trung gian ở [bản chốt fd9d372](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/tree/fd9d37263965732fca15f3922d05e3de52a24c48) |
 
 ## 1. Vấn đề và nghiên cứu
 
@@ -27,14 +37,17 @@ Confidence được dùng như điểm mô hình, không coi là xác suất đ�
 | Số ảnh mỗi phương pháp chọn | 20 |
 | Số ảnh khác nhau trong hai danh sách | 38; hai danh sách trùng 2 ảnh |
 | Bộ GT bổ sung | 41 ảnh: 38 ảnh được chọn và 3 ảnh dev dễ đối chiếu |
-| Trạng thái kiểm GT | 41/41 ảnh đã duyệt theo xác nhận của người nộp |
+| Trạng thái kiểm GT | 41/41 ảnh `approved`, căn cứ là xác nhận hoàn tất của người nộp ngày 30/11/2026 (tự khai; chưa có duyệt chéo — xem 4.2) |
+| Ảnh được phép công bố | 3/500 (`share_allowed=yes`); 336 ảnh dev/pool vẫn `review`, 1 ảnh `no`, 160 ảnh excluded ngoài thử nghiệm |
 
 GT gồm nhãn kế thừa COCO và phần được rà soát, hiệu chỉnh. Bộ GT bổ sung được rà soát sau thử nghiệm chọn ảnh ban đầu, không phải test độc lập. Ảnh minh họa đã kiểm quyền sử dụng và có [ghi công](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/blob/fd9d37263965732fca15f3922d05e3de52a24c48/evidence/ATTRIBUTION.md).
 
 
 COCO 2017 validation được chọn vì có ảnh, nhãn người và metadata nguồn để thực hiện đối chứng có thể kiểm tra lại. Tập dev tách khỏi pool; các ảnh đã xem trong lượt cũ được giữ ngoài pool mới. Việc chia tập ở mức ảnh, chưa xác định được nhóm cảnh liên quan (`group_id=unknown`), nên chưa bảo đảm độc lập theo cảnh.
 
-Nguồn, giấy phép, mục đích dùng và trạng thái quyền từng mẫu được ghi ở [data_manifest.csv](data_manifest.csv). Quyền nhãn COCO, ảnh gốc và mã/trọng số Ultralytics được phân biệt tại [REFERENCES.md](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/blob/fd9d37263965732fca15f3922d05e3de52a24c48/docs/REFERENCES.md). Ngày 30/11/2026, người nộp xác nhận nhóm đã hoàn tất kiểm thủ công quyền sử dụng ảnh trong thử nghiệm. Manifest ghi nhận xác nhận này cho 340 ảnh thuộc dev/pool và giữ lại căn cứ đối chiếu trước đó. Ba ảnh minh họa có ghi công CC BY 2.0. Quyền dùng cho phân tích và quyền chia sẻ được ghi riêng: chỉ ba ảnh minh họa có `share_allowed=yes`; các ảnh khác giữ trạng thái chia sẻ đã ghi trong manifest. 160 ảnh excluded tiếp tục nằm ngoài thử nghiệm.
+Nguồn, giấy phép, mục đích dùng và trạng thái quyền từng mẫu được ghi ở [data_manifest.csv](data_manifest.csv). Quyền nhãn COCO, ảnh gốc và mã/trọng số Ultralytics được phân biệt tại [REFERENCES.md](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/blob/fd9d37263965732fca15f3922d05e3de52a24c48/docs/REFERENCES.md). Ảnh đủ điều kiện vào dev/pool là ảnh có `license` thuộc `{1, 2, 4, 5}` theo metadata COCO; **160 ảnh không đạt tiêu chí này bị đưa thẳng vào `excluded`** (`rights_status=review`, `approved_use=pending rights review`) và không tham gia chọn ảnh hay xác minh.
+
+Ngày 30/11/2026, người nộp xác nhận nhóm đã hoàn tất kiểm thủ công quyền sử dụng ảnh trong thử nghiệm; manifest ghi đúng căn cứ đó ở `rights_checked_by` cho 340 ảnh dev/pool và giữ lại căn cứ tự động trước đó. **Chỉ 3/340 ảnh có `share_allowed=yes`** (ba ảnh minh họa, CC BY 2.0, có ghi công); **336 ảnh vẫn `review`** và **1 ảnh `no`**. Ảnh `review`/`no` chỉ dùng phân tích cục bộ, không phân phối lại. Cụ thể `coco-000000342128` (hạng 4 của đề xuất) có `license_ref` by-nc-nd theo Flickr oEmbed hiện tại, khác `license` ID 4 trong metadata COCO lịch sử, nên bị chặn chia sẻ phái sinh; ảnh vẫn nằm trong pool vì tiêu chí nhắm vào quyền dùng phi thương mại, không phải quyền công bố.
 
 ## 3. Cài đặt và chạy lại
 
@@ -85,7 +98,11 @@ python scripts/check_submission.py
 | Chọn ngẫu nhiên | 2/20 | 2/20 | 10% |
 | Đề xuất: ưu tiên tín hiệu người nhỏ, confidence thấp | 17/20 | 17/20 | 85% |
 
-Phương pháp đề xuất tìm thêm **15 ảnh có lỗi**, chênh **+75 điểm phần trăm** với cùng ngân sách kiểm tra. Đây là hiệu quả tìm ảnh có lỗi, không phải mức cải thiện độ chính xác hoặc recall của YOLO.
+Phương pháp đề xuất tìm thêm **15 ảnh có lỗi**, chênh **+75 điểm phần trăm** (2/20 → 17/20) với cùng ngân sách kiểm tra. Đây là hiệu quả tìm ảnh có lỗi, không phải mức cải thiện độ chính xác hoặc recall của YOLO. Kết luận dùng **chênh lệch tuyệt đối** (số ảnh, điểm phần trăm) làm con số chính; tỷ lệ 8,5× chỉ là cách diễn đạt phụ và không dùng vì cỡ mẫu nhỏ.
+
+**Khoảng bất định** (nhị thức, Wilson 95%, n=20 mỗi phương pháp): đề xuất **17/20 = 85%**, CI **64,0%–94,8%**; ngẫu nhiên **2/20 = 10%**, CI **2,8%–30,1%**; hai khoảng không chồng nhau. Kiểm tra Fisher chính xác cho bảng 2×2 (17/3 vs 2/18) cho **p ≈ 3,4×10⁻⁶**. Đây là bất định nhị thức **trong** 20 ảnh đã chọn, chưa bao gồm bất định của lượt chọn pool và của nhãn; mỗi phương pháp mới chỉ có **một** lượt chọn nên chưa đo được phương sai giữa các lượt.
+
+**Đối chiếu hai bộ nhãn — đọc đúng bản chất:** trên 38 ảnh được chọn, **0/38 ảnh đổi kết luận** có/không có lỗi mục tiêu khi chuyển từ nhãn COCO sang GT rà soát; **3/38 ảnh đổi số khung**, đều thuộc đề xuất: `coco-000000284725` 6→13, `coco-000000210273` 8→12, `coco-000000421757` 1→2 (số người nhỏ / số bị bỏ sót). Vì hai cột trùng nhau về kết luận, bảng trên chứng minh **kết luận không đảo chiều** khi dùng nhãn đã rà soát, chứ **không** phải một phép kiểm độc lập thứ hai.
 
 Trên bộ 41 ảnh GT, có **87 khung người nhỏ**, trong đó **78 khung không ghép được** với dự đoán đạt ngưỡng. Số đếm này chỉ áp dụng cho bộ ảnh đã chọn và đối chiếu, không đại diện toàn bộ 500 ảnh.
 
@@ -120,6 +137,8 @@ Có **12 người nhỏ và cả 12 bị bỏ sót**. Các cá thể ở xa và 
 Ảnh: [Rookies carry the pink backpack — sillygwailo](https://www.flickr.com/photos/sillygwailo/6054578485/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Đã ghép ô và thêm khung.
 
 ### 4.2. Chi tiết 41 ảnh đã đánh giá
+
+**Căn cứ duyệt của bộ GT rà soát (đọc trước khi dùng cột "Đã duyệt"):** `evidence/gt_review/annotations.json` ghi `approval_basis = "Group completion confirmed by submitting user in chat on 2026-11-30"` cho 35/41 ảnh; 6 ảnh còn lại ghi nguồn khác. Ở 35 ảnh có phân công, `assigned_reviewer` trùng `reviewer` **35/35**, tức người được giao là người ký duyệt — **chưa có người duyệt chéo thứ hai**. `technical_check.json` vì thế báo `visual_reviews: 0`. Toàn bộ 41 ảnh mang trạng thái `approved` là **tự khai có xác nhận**, không phải xác nhận độc lập; 11 ảnh còn cờ bất định như nêu ở mục 5.
 
 <details>
 <summary>Danh sách đầy đủ 41 ảnh GT và trạng thái kiểm tra</summary>
@@ -182,6 +201,12 @@ Có **12 người nhỏ và cả 12 bị bỏ sót**. Các cá thể ở xa và 
 
 Kết quả dựa trên một seed và số ảnh kiểm tra nhỏ; còn vùng nhãn bất định, IoU nhạy với khung rất nhỏ và chưa kiểm soát độc lập theo cảnh. Các điều kiện quan sát là nguyên nhân nghi ngờ, chưa chứng minh quan hệ nhân quả.
 
+**Bất định nhãn còn treo:** 11/41 ảnh vẫn có cờ chưa đóng — 9 ảnh `very_small_or_occluded; second review recommended` và 2 ảnh `crowd_region_present; individual completeness uncertain` (`error_analysis.csv`). Chưa có lượt duyệt chéo thứ hai cho các ảnh này, nên số khung nhỏ/bỏ sót ở chúng là cận trên dưới nhãn hiện tại.
+
+**Thiếu kiểm soát ngược:** chưa chạy (a) các lượt chọn ngẫu nhiên khác trên cùng pool để xác nhận 2/20 không phải giá trị do seed, (b) một công thức điểm thay thế hoặc ngưỡng confidence khác để tách "điểm cao do nhiều tín hiệu nhiễu" khỏi "ảnh thật sự có lỗi". Ba ảnh đề xuất không có lỗi mục tiêu là bằng chứng cho thiên lệch thứ nhất.
+
+**Độ phủ minh họa:** mới có 1/3 ca chọn sai được vẽ hình, là `coco-000000151480` (hạng 3). Hai ca còn lại — `coco-000000309655` (hạng 16) và `coco-000000249219` (hạng 18) — chưa công bố vì `share_allowed=review`. `coco-000000309655` mang CC BY 2.0 nên có thể bổ sung ngay sau khi xác nhận lại oEmbed Flickr; `coco-000000249219` là by-nc nên cần quyết định quyền riêng.
+
 
 **Bước tiếp theo:** kiểm chéo các ảnh còn cờ bất định; đánh giá thêm các lượt chọn ngẫu nhiên trên cùng pool để đo độ ổn định. Nếu thử thay đổi ngưỡng hoặc công thức điểm, phát triển trên dev và dùng một pool mới chưa xem nhãn để xác minh.
 
@@ -200,9 +225,19 @@ Kết quả dựa trên một seed và số ảnh kiểm tra nhỏ; còn vùng n
 
 Phân công 35 ảnh bổ sung dùng seed 16, chi tiết tại [assignments.csv](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/blob/fd9d37263965732fca15f3922d05e3de52a24c48/evidence/gt_review/assignments.csv). Sáu ảnh kiểm trước đó được ghi riêng trong GT. Người nộp xác nhận nhóm đã hoàn tất kiểm tra toàn bộ 41 ảnh ngày **30/11/2026**.
 
+Bảng trên chỉ là **phân công rà soát GT**, không phải phân công theo hạng mục công việc (pipeline, tải dữ liệu, viết báo cáo, chuẩn bị demo). Lịch sử Git của nhánh `main` có các tác giả `Truong Tuan Vu`, `tungh`, `Phạm Trọng Hiện`, `tungsw-IT`, `phoebin`, `unknown` với message `update`/`ahihi`; ánh xạ tác giả Git ↔ mã học viên **không tách được từng hạng mục**. Muốn được ghi nhận đóng góp ở tiêu chí 5, cần **điền bảng dưới đây trước khi nộp** (đánh dấu TODO): ai làm phần nào, kèm minh chứng, và xác nhận chéo giữa thành viên:
+
+| Thành viên | Hạng mục thật đã làm | Minh chứng đính kèm |
+|---|---|---|
+| *(TODO – điền)* | pipeline / chọn ảnh / rà soát GT / báo cáo / demo | commit, ảnh chụp màn hình công cụ GT, chữ ký chéo |
+
 ### 6.2. Demo và giải thích ca sai
 
-[evidence/demo_log.txt](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/blob/fd9d37263965732fca15f3922d05e3de52a24c48/evidence/demo_log.txt) ghi việc thực thi tự động các bước xác minh, tạo hình và kiểm tra bài nộp; log nêu rõ đây không phải xác nhận học viên đã trình bày. Chưa có bằng chứng trong tệp này về buổi demo trực tiếp của thành viên. Khi thực hiện demo, cần ghi người trình bày, bước đã chạy và kết quả thực tế; bước kiểm tra bằng chứng hiện đã chạy đạt như ghi ở mục 3.
+[evidence/demo_log.txt](evidence/demo_log.txt) ghi việc thực thi tự động các bước xác minh, tạo hình và kiểm tra bài nộp. Khi rút gọn bài nộp, dòng phân trần "không phải xác nhận học viên đã trình bày" từng bị xoá khỏi bản liên kết ở commit `fd9d372`; bản trong thư mục này đã khôi phục dòng đó ở đầu log và giữ nguyên phần cũ. Log **chứng minh lệnh chạy được**, không chứng minh thành viên nào demo trực tiếp; repo hiện **không có bằng chứng buổi demo trực tiếp**.
+
+Hai lượt chạy lại ngày 30/11/2026 được ghi cuối log: `python -B scripts/test_hashes.py` (3 kiểm thử đạt) và `python -B scripts/check_submission.py` (`status: passed`). Lượt chạy lại báo `local_image_checksums_checked: 0` vì thư mục nộp gọn không kèm `data/`; lượt gốc trên máy có ảnh nguồn kiểm được 500 checksum.
+
+Để đủ bằng chứng demo, cần bổ sung: tên người trình bày cho từng phần, ảnh chụp màn hình công cụ `gt_pipeline.py serve` khi đang rà soát nhãn, và đầu ra thật của `python scripts/check_submission.py` chạy trên máy người chấm.
 
 Ca sai dùng để giải thích là `coco-000000151480` ở mục 4.1: ảnh có điểm đề xuất cao nhưng không có người nhỏ dưới 32 px theo GT đang xét. Dù có 30 người không ghép được với dự đoán, các đối tượng này không thuộc nhóm người nhỏ, nên ảnh không có lỗi mục tiêu. Tổng điểm từ tín hiệu dự đoán có thể ưu tiên nhầm ảnh; vì vậy điểm cao vẫn cần đối chiếu GT.
 
