@@ -4,7 +4,7 @@
   "track": "A",
   "status": "completed",
   "protocol": {
-    "pool": "COCO 2017 validation; 240 eligible images; outputs/split.json",
+    "pool": "COCO 2017 validation; 240 eligible images; https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A/blob/fd9d37263965732fca15f3922d05e3de52a24c48/outputs/split.json",
     "evaluation_unit": "image",
     "baseline": {
       "name": "Random sample without replacement",
