@@ -1,108 +1,78 @@
-# Báo cáo Day 16 – Đề A: Tìm ảnh có người nhỏ bị bỏ sót
+# Báo cáo kết quả Day 16 – Đề A
 
 **Mã nhóm:** 2A202603078 · **Ngày:** 30/11/2026  
-**Dữ liệu:** 500 ảnh COCO 2017 validation · **Mô hình:** YOLOv8n pretrained, chạy CPU.
+**Bài toán:** Tìm ảnh có người nhỏ bị mô hình YOLOv8n bỏ sót.
 
-## Vấn đề và nghiên cứu
+## 1. Dữ liệu và phạm vi đánh giá
 
-Nguồn tham khảo tổng hợp và cách áp dụng: [docs/REFERENCES.md](../docs/REFERENCES.md).
-
-Mục tiêu là tìm ảnh có người nhỏ bị detector bỏ sót, hiệu quả hơn chọn ngẫu nhiên với cùng ngân sách kiểm tra 20 ảnh. Giả thuyết: ảnh có nhiều dự đoán người nhỏ nhưng độ tin cậy thấp có khả năng chứa lỗi mục tiêu.
-
-Tài liệu [Ultralytics Predict](https://docs.ultralytics.com/modes/predict/) mô tả cách lấy tọa độ và confidence của dự đoán, được dùng để xây dựng điểm ảnh mà không đọc nhãn pool. Chọn [YOLOv8n](https://docs.ultralytics.com/models/yolov8/) vì có trọng số sẵn và chạy được trên CPU.
-
-Quy ước của thử nghiệm:
-
-- **Người nhỏ:** khung người cao dưới 32 px trên ảnh gốc; không xét vùng crowd. Đây là quy ước theo chiều cao, không phải COCO small theo diện tích.
-- **Bỏ sót:** khung GT không ghép được với dự đoán người confidence ≥ 0,30 tại IoU ≥ 0,50. Ghép một-một, ưu tiên IoU cao.
-- **Ảnh có lỗi:** chứa ít nhất một người nhỏ bị bỏ sót; mỗi ảnh chỉ tính một lần.
-
-Cách đề xuất chạy detector ở confidence 0,05, rồi tính:
-
-```text
-Điểm ảnh = tổng (1 − confidence)
-           của khung dự đoán người cao < 32 px
-           và có 0,05 ≤ confidence < 0,30.
-```
-
-Chọn 20 ảnh điểm cao nhất; hòa điểm phân xử theo sample_id. Đối chứng chọn 20 ảnh ngẫu nhiên không hoàn lại từ cùng pool, seed 16. Hai danh sách được chốt trước khi dùng nhãn để xác minh.
-
-## Dữ liệu và quyền sử dụng
-
-Tải 500 ảnh COCO validation bằng FiftyOne, seed 16. Dữ liệu có cả ảnh dễ, ảnh đông người và người nhỏ/xa, kèm nhãn phục vụ kiểm chứng.
-
-| Tập | Số ảnh | Mục đích |
-|---|---:|---|
-| Dev | 100 | Giữ riêng, chưa dùng tối ưu tham số |
-| Pool | 240 | Hai phương pháp cùng chọn ảnh |
-| Excluded | 160 | Loại theo quy tắc sàng lọc giấy phép |
-
-Chỉ nhận ảnh có metadata giấy phép COCO ID 1, 2, 4, 5 cho lab cục bộ phi thương mại. Các ID đã dùng ở lần thử 100 ảnh cũ không vào pool mới; lưu tại [prior_split_100.json](../evidence/prior_split_100.json). Chia theo ảnh, chưa bảo đảm độc lập theo cảnh. Nguồn, quyền và checksum từng mẫu nằm trong [data_manifest.csv](../data_manifest.csv).
-
-GT bổ sung phủ đủ **38 ảnh khác nhau của hai danh sách**, cộng **3 ảnh dev dễ**. Cả 41 ảnh đã được xác nhận kiểm tra hoàn tất theo thông báo của người nộp ngày 30/11/2026; GT giữ tên người kiểm theo phân công và cơ sở xác nhận. Nhãn gồm phần kế thừa COCO và phần được rà soát, hiệu chỉnh. Nhãn này được rà soát sau kết quả cũ nên không phải test độc lập hoặc gán nhãn làm mù. Nguồn khung và vùng chưa chắc chắn được lưu trong [annotations.json](../evidence/gt_review/annotations.json).
-
-Theo [điều khoản COCO](https://github.com/cocodataset/cocodataset.github.io/blob/master/dataset/termsofuse.htm), nhãn theo CC BY 4.0; ảnh có giấy phép riêng. Ba ảnh minh họa đã đối chiếu tác giả/giấy phép Flickr, chia sẻ theo CC BY 2.0, có thêm khung và mã hóa lại JPEG. Ghi công tại [ATTRIBUTION.md](../evidence/ATTRIBUTION.md). Ảnh khác chưa duyệt chia sẻ giữ cục bộ, trong đó ảnh coco-000000342128 có điều khoản Flickr hiện tại khác metadata COCO. Mã và trọng số tuân theo [giấy phép Ultralytics](https://www.ultralytics.com/license); trọng số không nằm trong bộ nộp.
-
-## Cài đặt và chạy lại
-
-| Cấu hình | Giá trị |
+| Nội dung | Kết quả thực hiện |
 |---|---|
-| Môi trường | Windows, Python 3.12.10, CPU |
-| Thư viện | FiftyOne 1.22.1; Ultralytics 8.4.222; PyTorch 2.15.0; Pillow 13.0.0 |
-| Mô hình / ảnh suy luận | yolov8n.pt / imgsz=640 |
-| Confidence tín hiệu / chấp nhận | 0,05 / 0,30 |
-| NMS IoU / IoU đối chiếu | 0,70 / 0,50 |
-| Seed / K | 16 / 20 |
+| Nguồn | COCO 2017 validation |
+| Tổng số ảnh | 500 |
+| Dev / pool / excluded | 100 / 240 / 160 |
+| Số ảnh mỗi phương pháp chọn | 20 |
+| Số ảnh khác nhau trong hai danh sách | 38; hai danh sách trùng 2 ảnh |
+| Bộ GT bổ sung | 41 ảnh: 38 ảnh được chọn và 3 ảnh dev dễ đối chiếu |
+| Trạng thái kiểm GT | 41/41 ảnh đã duyệt theo xác nhận của người nộp |
 
-Pipeline: **tải dữ liệu → sàng lọc/chia tập → suy luận → chốt lựa chọn → kiểm nhãn GT → khóa GT → pre-label mới → đối chiếu và phân tích lỗi**. Cấu hình và mã băm trọng số tại [lab.json](../configs/lab.json), [environment.json](../outputs/environment.json).
+GT gồm nhãn kế thừa COCO và phần được rà soát, hiệu chỉnh. Bộ GT bổ sung được rà soát sau thử nghiệm chọn ảnh ban đầu, không phải test độc lập. Ảnh minh họa đã kiểm quyền sử dụng và có [ghi công](../evidence/ATTRIBUTION.md).
 
-Cài phụ thuộc trên môi trường Python riêng:
+## 2. Kết quả so sánh hai phương pháp
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+Ảnh có lỗi mục tiêu khi có ít nhất một khung người cao dưới 32 px trên ảnh gốc không ghép được với dự đoán đạt confidence 0,30 và IoU 0,50. Hai phương pháp cùng chọn 20 ảnh từ pool 240 ảnh; mô hình không được huấn luyện lại.
 
-Lần chạy gốc dùng `scripts/download_data.py`, sau đó `scripts/lab.py prepare`, `predict`, `select`, `verify` theo thứ tự. Không chạy prepare/predict đè lên lần đã khóa. Hướng dẫn GT và thao tác gán khung ở [đây](../GUIDE.md).
-
-Chạy lại đối chiếu GT hiện tại:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/gt_pipeline.py prelabel
-.\.venv\Scripts\python.exe scripts/gt_pipeline.py evaluate
-.\.venv\Scripts\python.exe scripts/check_submission.py
-```
-
-Toàn bộ 41 ảnh đã duyệt nên đánh giá không cần cờ `--allow-reviewed`. Nếu sửa GT, phải duyệt, khóa và suy luận lại. Chỉ cần kiểm tra bộ minh chứng có sẵn thì chạy `python scripts/check_submission.py`.
-
-## Đối chứng và kết quả
-
-Hai phương pháp cùng chọn K=20 từ pool 240 ảnh; giao nhau 2 ảnh nên có 38 ảnh khác nhau. Không dùng nhãn để tính điểm. Kết quả theo hai bộ nhãn được báo tách biệt:
-
-| Phương pháp | Nhãn COCO gốc | GT đã rà soát | Tỷ lệ theo GT rà soát |
+| Phương pháp | Ảnh có lỗi theo COCO gốc | Ảnh có lỗi theo GT rà soát | Tỷ lệ theo GT rà soát |
 |---|---:|---:|---:|
-| Ngẫu nhiên | 2/20 | 2/20 | 10% |
-| Đề xuất | 17/20 | 17/20 | 85% |
+| Chọn ngẫu nhiên | 2/20 | 2/20 | 10% |
+| Đề xuất: ưu tiên tín hiệu người nhỏ, confidence thấp | 17/20 | 17/20 | 85% |
 
-Chênh lệch **+75 điểm phần trăm**, tìm thêm 15 ảnh có lỗi với cùng 20 ảnh kiểm tra trong lần chạy này. Đây là tỷ lệ ảnh có lỗi trong danh sách chọn, không phải mức cải thiện recall của mô hình.
+Phương pháp đề xuất tìm thêm **15 ảnh có lỗi**, chênh **+75 điểm phần trăm** với cùng ngân sách kiểm tra. Đây là hiệu quả tìm ảnh có lỗi, không phải mức cải thiện độ chính xác hoặc recall của YOLO.
 
-Bằng chứng: [kết quả COCO](../evidence/results.csv), [kết quả GT rà soát](../evidence/gt_review/reviewed_results.csv), [hai danh sách](../evidence/gt_review/reviewed_selected.csv), [phân tích từng ảnh](../evidence/gt_review/error_analysis.csv). Trên 41 ảnh GT có 87 khung người nhỏ, 78 khung không ghép được; không suy rộng số đếm này cho toàn bộ 500 ảnh.
+Trên bộ 41 ảnh GT, có **87 khung người nhỏ**, trong đó **78 khung không ghép được** với dự đoán đạt ngưỡng. Số đếm này chỉ áp dụng cho bộ ảnh đã chọn và đối chiếu, không đại diện toàn bộ 500 ảnh.
 
-### Ba ảnh minh họa thực tế
+Minh chứng: [kết quả COCO](../evidence/results.csv), [kết quả GT rà soát](../evidence/gt_review/reviewed_results.csv), [danh sách chọn](../evidence/gt_review/reviewed_selected.csv), [kết quả từng ảnh](../evidence/gt_review/error_analysis.csv).
 
-Mỗi hình gồm bốn ô: **ảnh gốc → GT đã rà soát → pre-label YOLO → đối chiếu**. Xanh dương = GT; xanh lá = dự đoán confidence ≥ 0,30; đỏ = người nhỏ bỏ sót; cam = người không nhỏ bỏ sót. Các hình dùng GT mới nhất đã khóa trước lượt suy luận bổ sung.
+## 3. Kết quả trên ảnh minh họa
 
-![Người nhỏ bị bỏ sót trong cảnh xe buýt](images/coco-000000284725.jpg)
+Mỗi hình gồm ảnh gốc, GT, pre-label và đối chiếu. Xanh dương là GT; xanh lá là dự đoán; đỏ là người nhỏ bị bỏ sót; cam là người không nhỏ bị bỏ sót.
 
-**coco-000000284725:** GT đã kiểm có 13 người nhỏ, cả 13 không ghép được với dự đoán đạt ngưỡng. Người xa hoặc chỉ lộ một phần gây khó quan sát. Ảnh: [An FC Bus — bfishadow](https://www.flickr.com/photos/bfishadow/9766932005/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+### Cảnh xe buýt – coco-000000284725
 
-![Người nhỏ trong cảnh giao thông](images/coco-000000210273.jpg)
+![Kết quả đối chiếu cảnh xe buýt](images/coco-000000284725.jpg)
 
-**coco-000000210273:** GT đã kiểm có 12 người nhỏ, cả 12 bị bỏ sót. Các yếu tố nghi ngờ là kích thước nhỏ, xa và che khuất. Ảnh: [Wuhan | Bussirong — toehk](https://www.flickr.com/photos/toehk/5336041838/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+Có **13 người nhỏ và cả 13 bị bỏ sót** theo GT đã duyệt. Người ở xa, kích thước nhỏ và phần cơ thể bị che là các yếu tố nghi ngờ gây khó. Một dự đoán người lớn hơn trong xe không khớp với các người nhỏ này.
 
-![Ca chọn sai trong cảnh bóng chày](images/coco-000000151480.jpg)
+Ảnh: [An FC Bus — bfishadow](https://www.flickr.com/photos/bfishadow/9766932005/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Đã ghép ô và thêm khung.
 
-**coco-000000151480:** điểm proposed cao nhưng không có người nhỏ dưới 32 px theo nhãn đang xét, nên là ca chọn sai cho lỗi mục tiêu. GT rà soát có 30 người chưa ghép được, đều không thuộc nhóm người nhỏ. Ảnh: [Rookies carry the pink backpack — sillygwailo](https://www.flickr.com/photos/sillygwailo/6054578485/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+### Cảnh giao thông – coco-000000210273
+
+![Kết quả đối chiếu cảnh giao thông](images/coco-000000210273.jpg)
+
+Có **12 người nhỏ và cả 12 bị bỏ sót**. Các cá thể ở xa và có thể bị xe che khuất; ít chi tiết cơ thể làm việc nhận diện và định vị khung khó hơn. Chưa đủ bằng chứng kết luận ảnh chụp ban đêm hoặc bị nhòe chuyển động.
+
+Ảnh: [Wuhan | Bussirong — toehk](https://www.flickr.com/photos/toehk/5336041838/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Đã ghép ô và thêm khung.
+
+### Ca chọn sai – coco-000000151480
+
+![Kết quả đối chiếu cảnh bóng chày](images/coco-000000151480.jpg)
+
+Ảnh có điểm đề xuất cao nhưng **không có người nhỏ dưới 32 px theo GT đang xét**, nên không có lỗi mục tiêu. Có 30 người không ghép được với dự đoán, nhưng đều không thuộc nhóm người nhỏ. Đây là ca phương pháp chọn nhầm ảnh cho mục tiêu đề A.
+
+Ảnh: [Rookies carry the pink backpack — sillygwailo](https://www.flickr.com/photos/sillygwailo/6054578485/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Đã ghép ô và thêm khung.
+
+## 4. Phân tích lỗi và giới hạn
+
+| Hiện tượng | Nhận xét từ kết quả |
+|---|---|
+| Người nhỏ hoặc ở xa | Có bỏ sót ở hai ảnh giao thông; ít pixel mô tả người là yếu tố nghi ngờ |
+| Che khuất | Xe, kính hoặc người khác làm chỉ lộ một phần cơ thể, có thể gây khó phát hiện và ghép khung |
+| Tối, mờ, tương phản thấp | Chỉ ghi khi có cơ sở quan sát; chưa có thử nghiệm riêng để xác nhận chúng gây ra từng lỗi |
+| Chọn nhầm ảnh | 3/20 ảnh đề xuất không có lỗi mục tiêu; tổng điểm có thể cao do nhiều tín hiệu nhiễu |
+| Bỏ sót hoàn toàn | Người không tạo tín hiệu ở confidence 0,05 có thể không được phương pháp ưu tiên |
+
+Kết quả dựa trên một seed và số ảnh kiểm tra nhỏ; còn vùng nhãn bất định, IoU nhạy với khung rất nhỏ và chưa kiểm soát độc lập theo cảnh. Các điều kiện quan sát là nguyên nhân nghi ngờ, chưa chứng minh quan hệ nhân quả.
+
+## 5. Chi tiết 41 ảnh đã đánh giá
 
 <details>
 <summary>Danh sách đầy đủ 41 ảnh GT và trạng thái kiểm tra</summary>
@@ -153,13 +123,7 @@ Mỗi hình gồm bốn ô: **ảnh gốc → GT đã rà soát → pre-label YO
 
 </details>
 
-## Phân tích lỗi và bước tiếp theo
-
-Trong 20 ảnh proposed có 3 ảnh không chứa lỗi mục tiêu theo nhãn. Tổng điểm có thể ưu tiên ảnh đông người hoặc nhiều dự đoán nhiễu; người bị bỏ sót hoàn toàn ở ngưỡng 0,05 lại có thể không tạo tín hiệu. Nhỏ/xa, che khuất và tương phản thấp là yếu tố nghi ngờ theo quan sát, chưa chứng minh quan hệ nhân quả.
-
-Giới hạn: một seed, cỡ mẫu nhỏ, nhãn còn vùng bất định, IoU nhạy với khung nhỏ và chưa kiểm soát độc lập theo cảnh. Bước tiếp theo là thử chuẩn hóa điểm trên dev, kiểm nhãn kỹ hơn và đánh giá trên pool mới chưa xem nhãn với nhiều seed. Không chỉnh phương pháp theo pool đã mở rồi coi đó là thử nghiệm ban đầu.
-
-## Phân công và trạng thái
+## 6. Phân công và kết quả kiểm tra
 
 ### Phân công thành viên
 
@@ -174,12 +138,4 @@ Giới hạn: một seed, cỡ mẫu nhỏ, nhãn còn vùng bất định, IoU 
 
 Phân công 35 ảnh bổ sung dùng seed 16, chi tiết tại [assignments.csv](../evidence/gt_review/assignments.csv). Sáu ảnh kiểm trước đó được ghi riêng trong GT. Người nộp xác nhận nhóm đã hoàn tất kiểm tra toàn bộ 41 ảnh ngày **30/11/2026**.
 
-### Trạng thái bài làm
-
-| Hạng mục | Trạng thái / minh chứng |
-|---|---|
-| GT | 41/41 ảnh đã duyệt, có thông tin người kiểm |
-| Pipeline và đánh giá | Đã chạy và kiểm tra tính nhất quán đạt; [technical_check.json](../evidence/technical_check.json) |
-| Báo cáo và ảnh minh họa | Đã hoàn thiện trong thư mục submission |
-| Trạng thái submission.json | `completed` cho phần kỹ thuật và báo cáo |
-
+Kiểm tra tính nhất quán của dữ liệu, danh sách, GT, dự đoán và hình minh họa đã **đạt**; minh chứng tại [technical_check.json](../evidence/technical_check.json). Trạng thái phần kỹ thuật và báo cáo trong `submission.json` là `completed`.
