@@ -1,6 +1,5 @@
 """Validate the technical evidence without downloading or running the model."""
 import csv
-import hashlib
 import json
 from pathlib import Path
 import random
@@ -9,6 +8,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT/"scripts"))
+from lab import digest
 
 
 def read(name):
@@ -36,7 +36,7 @@ def main():
     require(not set(pool).intersection(cfg.get('prior_run_sample_ids',[])),"Prior-run images leaked into new pool")
     require(all(samples[r['sample_id']]['role']==r['role'] for r in split),"Manifest split mismatch")
     for name in ("config","split","predictions"):
-        actual=hashlib.sha256((ROOT/"configs/lab.json" if name=="config" else ROOT/"outputs"/(name+".json")).read_bytes()).hexdigest()
+        actual=digest(ROOT/"configs/lab.json" if name=="config" else ROOT/"outputs"/(name+".json"))
         require(actual==selection[name+"_sha256"],name+" changed after selection")
     require(selection["baseline"]==random.Random(cfg["seed"]).sample(pool,cfg["k"]),"Baseline not reproducible")
     scores={sid:sum(1-b['confidence'] for b in predictions[sid]
@@ -73,7 +73,7 @@ def main():
         selected_ids=set(selection['baseline'])|set(selection['proposed'])
         require(selected_ids<=ids,'GT does not cover all selected images')
         prelabels=read('outputs/gt_review/prelabels.json')
-        current_hash=hashlib.sha256((ROOT/'evidence/gt_review/annotations.json').read_bytes()).hexdigest()
+        current_hash=digest(ROOT/'evidence/gt_review/annotations.json')
         require(prelabels['gt_sha256']==current_hash,'GT differs from fresh prelabel lock')
         require(read('outputs/gt_review/gt_lock.json')['sha256']==current_hash,'GT lock mismatch')
         supplemental=csvrows('evidence/gt_review/reviewed_selected.csv')
@@ -91,7 +91,7 @@ def main():
     for row in split:
         path=ROOT/row['path']
         if path.exists():
-            require(hashlib.sha256(path.read_bytes()).hexdigest()==samples[row['sample_id']]['checksum'],"Image checksum mismatch")
+            require(digest(path)==samples[row['sample_id']]['checksum'],"Image checksum mismatch")
             checked+=1
     report=dict(status='passed',samples=len(split),dev=sum(r['role']=='dev' for r in split),pool=len(pool),
         supplemental_gt=gt_check,

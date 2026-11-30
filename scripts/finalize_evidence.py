@@ -2,13 +2,12 @@
 import csv
 import json
 from pathlib import Path
-import hashlib
 import sys
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from lab import iou
+from lab import digest, iou
 # Reviewed case definitions belong to this experiment, not to the code.
 CASES = json.loads((ROOT / "outputs/illustration_cases.json").read_text(encoding="utf-8"))
 
@@ -19,7 +18,7 @@ def main():
     gt = json.loads(gt_path.read_text(encoding='utf-8'))
     gt_items = {r['sample_id']:r for r in gt['images']}
     run = json.loads((ROOT/'outputs/gt_review/prelabels.json').read_text(encoding='utf-8'))
-    assert run['gt_sha256'] == hashlib.sha256(gt_path.read_bytes()).hexdigest(), 'GT changed: rerun prelabel'
+    assert run['gt_sha256'] == digest(gt_path), 'GT changed: rerun prelabel'
     checks = {r['sample_id']:r for r in csv.DictReader((ROOT/'evidence/gt_review/error_analysis.csv').open(encoding='utf-8'))}
     figures = ROOT / "submission/images"
     figures.mkdir(parents=True, exist_ok=True)

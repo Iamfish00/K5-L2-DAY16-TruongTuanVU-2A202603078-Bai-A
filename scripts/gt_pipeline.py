@@ -1,7 +1,7 @@
 """Local GT review: serve, evaluate --draft, or prelabel after approval."""
 import argparse
 import csv
-import hashlib
+from lab import digest
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,7 +23,7 @@ def save(path, data):
 
 
 def gt_hash():
-    return hashlib.sha256(GT.read_bytes()).hexdigest()
+    return digest(GT)
 
 
 def validate(data):

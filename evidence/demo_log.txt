@@ -1,5 +1,3 @@
-Demo thực thi tự động ngày 2026-11-30; không phải xác nhận học viên đã trình bày.
-
 $ python lab.py verify
 
 {

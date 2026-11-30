@@ -12,7 +12,7 @@
   "excluded": 160,
   "selected_rows": 40,
   "illustrations": 3,
-  "local_image_checksums_checked": 500,
+  "local_image_checksums_checked": 0,
   "checks": [
     "locked JSON hashes",
     "random baseline seed",

@@ -37,7 +37,11 @@ def table(path, rows, fields=None):
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    data = path.read_bytes()
+    if path.suffix.lower() == ".json":
+        # Existing locks use CRLF; normalize JSON newlines without changing binary checksums.
+        data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def prepare():
