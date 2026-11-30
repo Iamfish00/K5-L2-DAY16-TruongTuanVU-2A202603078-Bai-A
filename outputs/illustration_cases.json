@@ -1,0 +1,23 @@
+{
+  "coco-000000284725": [
+    "9766932005",
+    "true",
+    "6",
+    "6",
+    "Small background people across the street and in the bus are unmatched; a larger passenger is detected."
+  ],
+  "coco-000000210273": [
+    "5336041838",
+    "true",
+    "8",
+    "8",
+    "Distant small person boxes in a busy street are unmatched at confidence 0.30 and IoU 0.50."
+  ],
+  "coco-000000151480": [
+    "6054578485",
+    "false",
+    "0",
+    "0",
+    "False selection: a baseball scene scores highly but has no non-crowd person box below 32 px in the ground truth."
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "coco-000000002261": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000002299": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000085682": {
+    "verified": true,
+    "small_people": 4,
+    "missed_people": 2
+  },
+  "coco-000000146831": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000151480": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000153229": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000163117": {
+    "verified": true,
+    "small_people": 1,
+    "missed_people": 1
+  },
+  "coco-000000170191": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000185292": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000192964": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000199055": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000207844": {
+    "verified": true,
+    "small_people": 7,
+    "missed_people": 7
+  },
+  "coco-000000210273": {
+    "verified": true,
+    "small_people": 8,
+    "missed_people": 8
+  },
+  "coco-000000220858": {
+    "verified": true,
+    "small_people": 5,
+    "missed_people": 4
+  },
+  "coco-000000243204": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000246308": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000249219": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000274687": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000284725": {
+    "verified": true,
+    "small_people": 6,
+    "missed_people": 6
+  },
+  "coco-000000297343": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000308328": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000309655": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000342128": {
+    "verified": true,
+    "small_people": 2,
+    "missed_people": 2
+  },
+  "coco-000000342397": {
+    "verified": true,
+    "small_people": 3,
+    "missed_people": 2
+  },
+  "coco-000000382088": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000389451": {
+    "verified": true,
+    "small_people": 12,
+    "missed_people": 9
+  },
+  "coco-000000402433": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000421757": {
+    "verified": true,
+    "small_people": 1,
+    "missed_people": 1
+  },
+  "coco-000000423617": {
+    "verified": true,
+    "small_people": 4,
+    "missed_people": 4
+  },
+  "coco-000000428454": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000446206": {
+    "verified": true,
+    "small_people": 4,
+    "missed_people": 4
+  },
+  "coco-000000475484": {
+    "verified": true,
+    "small_people": 3,
+    "missed_people": 3
+  },
+  "coco-000000505573": {
+    "verified": false,
+    "small_people": 0,
+    "missed_people": 0
+  },
+  "coco-000000515445": {
+    "verified": true,
+    "small_people": 1,
+    "missed_people": 1
+  },
+  "coco-000000527528": {
+    "verified": true,
+    "small_people": 2,
+    "missed_people": 2
+  },
+  "coco-000000538067": {
+    "verified": true,
+    "small_people": 3,
+    "missed_people": 1
+  },
+  "coco-000000549930": {
+    "verified": true,
+    "small_people": 5,
+    "missed_people": 5
+  },
+  "coco-000000577932": {
+    "verified": true,
+    "small_people": 4,
+    "missed_people": 4
+  }
+}

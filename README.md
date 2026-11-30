@@ -1,105 +1,75 @@
-# Day 16 · Đề A · Tìm thêm ảnh có người nhỏ bị bỏ sót
+# 2A202603078 – Trương Tuấn Vũ – Day 16, Đề A
 
-Tìm thêm ảnh chứa người nhỏ mà mô hình đã bỏ sót. So sánh cách tìm của nhóm với chọn ngẫu nhiên. Đây là bài làm theo nhóm.
+Tìm ảnh có người nhỏ bị YOLOv8n bỏ sót, so sánh với chọn ngẫu nhiên trên cùng kho ứng viên.
 
-## Nộp bài theo 4 bước
+**Báo cáo duy nhất (6 mục): [submission/REPORT.md](submission/REPORT.md).**
 
-1. Sao chép cả thư mục mẫu của đề A. Giữ nguyên tên tệp và tiêu đề cột CSV.
-2. Mở `submission.json`. Điền mã nhóm vào `group_id` và cấu hình thử nghiệm vào mục `protocol`. Giữ nguyên `schema` và `track`. Đổi `status` thành `completed` nếu đã hoàn thành, hoặc `partial` nếu nộp phần đã làm. Với bài chạy lỗi, ghi bước lỗi, log và hướng sửa trong báo cáo.
-3. Điền `data_manifest.csv` và các bảng trong `evidence/` rồi lưu CSV dạng UTF-8. Hoàn thành phần **Khung báo cáo nộp bài** bên dưới.
-4. Chuẩn bị một link repo hoặc notebook mà người chấm có quyền xem. Đặt README, JSON và CSV cùng bài nộp. Nếu dùng notebook, đính kèm hoặc liên kết tới các tệp minh chứng từ notebook. Xem thông báo của Lab Coach về kênh nộp, thời hạn và ai cần gửi link.
+## Thành viên
 
-## Cách làm và ghi kết quả
+| Họ và tên | Mã học viên |
+|---|---|
+| Phạm Trọng Hiện | 2A202603218 |
+| Hà Thanh Tùng | 2A202603036 |
+| Đặng Minh Huy | 2A202603162 |
+| Trương Tuấn Vũ | 2A202603078 |
+| Võ Nguyễn Thành Phát | 2A202603195 |
 
-- Trong `protocol.target_failure`, định nghĩa người nhỏ và thế nào là một ca bỏ sót. Nếu dùng mô hình phát hiện, ghi phiên bản, ngưỡng tin cậy và ngưỡng IoU (độ chồng giữa hai khung bao) dùng để xác minh.
-- Chọn cùng `K` ảnh từ cùng kho ứng viên cho hai cách. Dùng chọn ngẫu nhiên làm đối chứng. Tách tập dùng để phát triển phương pháp khỏi kho ứng viên. Nếu giả lập kho chưa gán nhãn, chỉ mở nhãn sau khi đã chốt danh sách.
-- Điền `evidence/selected.csv`. Đặt `method=baseline` cho chọn ngẫu nhiên và `method=proposed` cho cách của nhóm. Đánh `rank` từ 1 đến `K` riêng cho mỗi cách. `verified=true` khi ảnh có lỗi mục tiêu đã xác minh, `false` khi đã kiểm và ảnh không có lỗi đó.
-- Báo tỷ lệ ảnh có lỗi mục tiêu cho từng cách và mức chênh theo điểm phần trăm. Nếu đối chứng bằng 0, chỉ báo chênh lệch. Minh họa ít nhất **3 ảnh** đúng hoặc sai bằng tư liệu được phép chia sẻ.
+## Cấu trúc chính trong Explorer
 
-## Các cột dễ nhầm
-
-| Trường | Cách điền |
-| --- | --- |
-| `group_id` | Trong `submission.json` là mã **nhóm học viên**. Trong `data_manifest.csv` là mã **cảnh, chuyến, phiên thu hoặc người tham gia** dùng để gom mẫu liên quan. Dùng `unknown` khi chưa xác định. |
-| `sample_id`, `source_item_id` | `sample_id` là mã nhóm đặt để nối manifest với các bảng minh chứng. `source_item_id` là mã mẫu tại nguồn. |
-| `role` | `train` = huấn luyện, `dev` = phát triển, `pool` = kho ứng viên hoặc nguồn đang phân tích, `test` = kiểm tra độc lập, `excluded` = loại khỏi thử nghiệm. Mẫu trong danh sách đã chọn phải thuộc `pool`. Tách các nhóm mẫu liên quan khi chúng thuộc những tập cần độc lập. |
-| Quyền sử dụng | Ghi nguồn, URL, giấy phép hoặc điều khoản dùng, mục đích dùng, ngày và người kiểm quyền. `rights_status` dùng `allowed`, `review` hoặc `blocked`. `share_allowed` dùng `yes`, `no` hoặc `review`. Đưa mẫu chưa rõ quyền dùng vào `excluded`. Chỉ chia sẻ tư liệu gốc khi có quyền chia sẻ. |
-| `seed`, `reference` | `seed` là số nguyên để có thể lặp lại lựa chọn ngẫu nhiên. Dùng `null` cho cách chạy tất định. `reference` ghi vị trí bằng chứng đã kiểm trong báo cáo hoặc tệp được phép chia sẻ. Các cờ trong CSV dùng `true` hoặc `false`. |
-
-## Ví dụ điền mẫu
-
-Các ID, số liệu và nguồn dưới đây là dữ liệu giả lập. Khi nộp, thay bằng dữ liệu của nhóm.
-
-`submission.json`
-
-```json
-{
-  "schema": "day16-codex-v1",
-  "group_id": "NHOM-DEMO",
-  "track": "A",
-  "status": "completed",
-  "protocol": {
-    "pool": "kho-demo-v1",
-    "evaluation_unit": "image",
-    "baseline": {
-      "name": "Lấy mẫu ngẫu nhiên",
-      "seed": 16
-    },
-    "proposed": {
-      "name": "Tìm ảnh tương tự",
-      "seed": null
-    },
-    "split_rule": "Tách tập dev khỏi kho ứng viên theo cảnh.",
-    "verification_rule": "Đối chiếu nhãn gốc và dự đoán sau khi khóa danh sách. Ngưỡng tin cậy 0,30 và IoU 0,50.",
-    "k": 2,
-    "target_failure": "Ảnh có ít nhất một người cao dưới 32 px mà detector bỏ sót."
-  }
-}
+```text
+configs/
+└── lab.json                Cấu hình thử nghiệm
+scripts/                    Pipeline, công cụ tải và kiểm tra GT
+docs/                       Tài liệu tham khảo và quy ước kỹ thuật
+submission/
+├── REPORT.md               Báo cáo duy nhất
+└── images/                 3 ảnh minh họa
+evidence/                   GT và các bảng kết quả
+README.md                   Giới thiệu project
+GUIDE.md                    Hướng dẫn làm từng bước
+requirements.txt            Thư viện
+submission.json             Thông tin nộp bài
+data_manifest.csv           Thông tin nguồn dữ liệu
 ```
 
-`data_manifest.csv` minh họa một dòng. Thêm một dòng cho mỗi mẫu dùng trong các bảng minh chứng.
+Explorer được cấu hình để ẩn thư viện, cache và các thư mục hỗ trợ (`data/`, `outputs/`, `experiments/`). Các tệp vẫn tồn tại và lệnh chạy, đường dẫn minh chứng vẫn dùng bình thường; thiết lập nằm trong `.vscode/settings.json`.
 
-```csv
-sample_id,source_name,source_url,source_version,source_item_id,access_date,license_ref,rights_status,approved_use,rights_checked_on,rights_checked_by,share_allowed,transformations,checksum,role,group_id
-img-01,DuLieuDemo,https://example.org/day16-demo,v1,goc-01,2026-11-29,Giay-phep-demo,allowed,lab,2026-11-29,Nguoi-kiem-demo,no,none,,pool,scene-01
+Giữ tên và cột JSON/CSV theo mẫu đề A. `data/`, `.venv/`, trọng số `.pt` và preview chưa duyệt chia sẻ giữ cục bộ. `experiments/` là bản lưu lịch sử.
+
+## Tài liệu kỹ thuật
+
+Xem [docs/](docs/INDEX.md): [nguồn tham khảo](docs/REFERENCES.md), [quy tắc gán GT](docs/ANNOTATION_GUIDELINE.md), [phương pháp](docs/METHOD.md), [lỗi thường gặp](docs/COMMON_ERRORS.md). Hướng dẫn từng bước ở [GUIDE.md](GUIDE.md); báo cáo kết quả ở [submission/REPORT.md](submission/REPORT.md).
+
+## Cài đặt và chạy
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-`evidence/selected.csv`
+Lần chạy mới: `scripts/download_data.py` → `scripts/lab.py prepare` → `scripts/lab.py predict` → `scripts/lab.py select` → `scripts/lab.py verify`. Chạy bằng Python trong `.venv`; không ghi đè lần đã chốt.
 
-```csv
-method,rank,sample_id,verified,reference
-baseline,1,img-02,false,README.md
-baseline,2,img-03,false,README.md
-proposed,1,img-01,true,README.md
-proposed,2,img-02,false,README.md
+Chạy lại đánh giá GT hiện tại:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/gt_pipeline.py prelabel
+.\.venv\Scripts\python.exe scripts/gt_pipeline.py evaluate
+.\.venv\Scripts\python.exe scripts/check_submission.py
 ```
 
-Kết quả ví dụ: đối chứng 0/2, cách của nhóm 1/2, chênh lệch **+50 điểm phần trăm**.
+Công cụ kiểm nhãn: `scripts/gt_pipeline.py serve`, mở http://127.0.0.1:8876. Chi tiết: [hướng dẫn GT](GUIDE.md).
 
-## Khung báo cáo nộp bài
+## Kết quả
 
-Điền nội dung thật dưới từng mục sau.
+500 ảnh: 100 dev, 240 pool, 160 excluded. Mỗi phương pháp chọn 20 ảnh; tổng 38 ảnh khác nhau. GT bổ sung gồm 38 ảnh đó và 3 ảnh đối chiếu.
 
-### Vấn đề và nghiên cứu
+| Phương pháp | Ảnh có lỗi / ảnh chọn | Tỷ lệ |
+|---|---:|---:|
+| Ngẫu nhiên | 2/20 | 10% |
+| Đề xuất | 17/20 | 85% |
 
-[Nêu phạm vi, giả thuyết, ít nhất một tài liệu kỹ thuật đáng tin cậy đã đọc và lý do chọn phương pháp.]
+Chênh **+75 điểm phần trăm**. Kết quả COCO và GT rà soát lưu riêng; đây là tỷ lệ tìm ảnh có lỗi, không phải cải thiện recall của mô hình.
 
-### Dữ liệu và quyền sử dụng
+Bằng chứng: [COCO](evidence/results.csv), [GT rà soát](evidence/gt_review/reviewed_results.csv), [phân tích lỗi](evidence/gt_review/error_analysis.csv), [ghi công ảnh](evidence/ATTRIBUTION.md).
 
-[Nêu lý do chọn dữ liệu, cách chia tập, số mẫu hoặc số cảnh và những giới hạn. Ghi quyền của dữ liệu, nhãn và mô hình nếu dùng. Nếu tự thu dữ liệu, mô tả cách xin đồng ý, bảo vệ người tham gia và giới hạn quyền xem. Ghi rõ nguồn nếu dùng dữ liệu diễn cảnh hoặc mô phỏng.]
-
-### Cài đặt và chạy lại
-
-[Ghi phiên bản thư viện, lệnh hoặc thứ tự ô notebook, cấu hình và một bước có thể chạy lại khi demo.]
-
-### Đối chứng và kết quả
-
-[Nêu đối chứng, điều kiện so sánh, bảng kết quả, đơn vị đếm và đường dẫn tới bằng chứng. Ghi tử số và mẫu số với các tỷ lệ.]
-
-### Phân tích lỗi và bước tiếp theo
-
-[Mô tả ít nhất một ca sai hoặc một giới hạn của phương pháp. Nêu cách xử lý hoặc cách kiểm chứng tiếp.]
-
-### Demo và đóng góp
-
-[Ghi mỗi thành viên làm gì, bước đã demo và lời giải thích một ca sai. Nếu có thử thách bổ sung, dẫn tới phần minh chứng.]
+Người nộp đã xác nhận đủ 5 thành viên và hoàn tất kiểm nhãn toàn bộ 41 ảnh ngày 30/11/2026. GT và phân công đã cập nhật hoàn tất; `submission.json` là `completed` cho phần kỹ thuật và báo cáo. Demo trực tiếp được bỏ qua theo phạm vi yêu cầu; repo bài nộp: [GitHub](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A).
