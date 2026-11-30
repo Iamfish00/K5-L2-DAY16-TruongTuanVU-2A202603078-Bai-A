@@ -32,9 +32,6 @@ submission.json             Thông tin nộp bài
 data_manifest.csv           Thông tin nguồn dữ liệu
 ```
 
-Explorer được cấu hình để ẩn thư viện, cache và các thư mục hỗ trợ (`data/`, `outputs/`, `experiments/`). Các tệp vẫn tồn tại và lệnh chạy, đường dẫn minh chứng vẫn dùng bình thường; thiết lập nằm trong `.vscode/settings.json`.
-
-Giữ tên và cột JSON/CSV theo mẫu đề A. `data/`, `.venv/`, trọng số `.pt` và preview chưa duyệt chia sẻ giữ cục bộ. `experiments/` là bản lưu lịch sử.
 
 ## Tài liệu kỹ thuật
 
@@ -72,4 +69,4 @@ Chênh **+75 điểm phần trăm**. Kết quả COCO và GT rà soát lưu riê
 
 Bằng chứng: [COCO](evidence/results.csv), [GT rà soát](evidence/gt_review/reviewed_results.csv), [phân tích lỗi](evidence/gt_review/error_analysis.csv), [ghi công ảnh](evidence/ATTRIBUTION.md).
 
-Người nộp đã xác nhận đủ 5 thành viên và hoàn tất kiểm nhãn toàn bộ 41 ảnh ngày 30/11/2026. GT và phân công đã cập nhật hoàn tất; `submission.json` là `completed` cho phần kỹ thuật và báo cáo. Demo trực tiếp được bỏ qua theo phạm vi yêu cầu; repo bài nộp: [GitHub](https://github.com/Iamfish00/K5-L2-DAY16-TruongTuanVU-2A202603078-Bai-A).
+
